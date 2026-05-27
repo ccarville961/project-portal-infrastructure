@@ -1,0 +1,8 @@
+Support Portal Infrastructure Template
+
+Copyright (c) 2026 Callum Carville
+
+This project provides reusable AWS CDK v2 infrastructure templates
+for secure, scalable, multi-brand deployments.
+
+Licensed under the MIT License.

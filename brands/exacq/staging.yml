@@ -1,0 +1,142 @@
+# Copyright (c) 2026 Callum Carville Portal Infrastructure Template
+#
+# This project provides a reusable, modular, and extensible AWS CDK v2 infrastructure platform designed for secure multi-brand portal deployments.
+#
+# The platform is intended to support isolated staging and production environments, infrastructure standardisation, environment configuration
+# management, scalable network architecture, secure database provisioning, application hosting, object storage integrations, event-driven processing,
+# and CI/CD deployment automation through GitHub Actions.
+#
+# This repository is licensed under the MIT License and is intended for open-source usage, modification, extension, and redistribution.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+# OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+#
+
+brand: project-portal
+environment: staging
+region: eu-west-1
+
+vpc:
+  cidr: 10.0.0.0/20
+  maxAzs: 1
+  natGateways: 0
+
+securityGroup:
+  applicationPort: 8080
+  databasePort: 5432
+
+rds:
+  databaseName: projectportal
+  allocatedStorageGb: 20
+  backupRetentionDays: 1
+  multiAz: false
+  deletionProtection: false
+  postgresVersion: "16.3"
+  instanceType: t4g.micro
+
+s3:
+  bucketNamePrefix: portal-uploads
+  versioned: false
+  lifecycleExpirationDays: 30
+  enableUploadNotifications: true
+  enableMalwareScanning: true
+  enableScanResultTagging: true
+
+sqs:
+  visibilityTimeoutSeconds: 300
+  retentionDays: 4
+  maxReceiveCount: 3
+
+ec2:
+  instanceType: t4g.micro
+  desiredCapacity: 1
+  minCapacity: 1
+  maxCapacity: 2
+  machineImageType: amazonLinux2023
+  applicationPort: 8080
+  enableCpuScaling: true
+  targetCpuUtilizationPercent: 60
+
+cloudWatch:
+  logRetentionDays: 30
+  enableAlarms: true
+  cpuAlarmThresholdPercent: 80
+  sqsVisibleMessagesThreshold: 10
+  rdsCpuAlarmThresholdPercent: 80
+  rdsFreeStorageThresholdBytes: 2147483648
+
+lambda:
+  uploadProcessorMemoryMb: 512
+  uploadProcessorTimeoutSeconds: 60
+  reservedConcurrentExecutions: 2
+  enableUploadProcessor: true
+
+guardDuty:
+  enableS3MalwareProtection: false
+  enableObjectTagging: true
+  enableScanResultEvents: true
+  malwareProtectionRoleName: project-portal-staging-guardduty-malware-role
+  quarantinePrefix: quarantine/
+  cleanPrefix: clean/
+  uploadPrefix: uploads/
+
+uploadLifecycle:
+  uploadPrefix: uploads/
+  cleanPrefix: clean/
+  quarantinePrefix: quarantine/
+  auditTableName: uploaded_files
+  enableAuditRecords: true
+
+dns:
+  enableRoute53Record: false
+  createHostedZone: false
+  hostedZoneId: PLACEHOLDER
+  hostedZoneDomainName: example.com
+  recordName: portal
+
+certificate:
+  enableCertificate: false
+  domainName: portal.example.com
+
+loadBalancer:
+  internetFacing: true
+  listenerPort: 80
+  enableHttps: false
+  httpsListenerPort: 443
+  redirectHttpToHttps: false
+  healthCheckPath: /health
+  enableAccessLogs: true
+  accessLogsPrefix: alb
+
+waf:
+  enableWaf: false
+  rateLimit: 2000
+  enableAwsManagedRules: true
+
+cloudFront:
+  enableCloudFront: false
+  priceClass: PriceClass_100
+  enableCompression: true
+  defaultTtlSeconds: 300
+
+vpcEndpoints:
+  enableS3Endpoint: true
+  enableCloudWatchLogsEndpoint: true
+  enableSsmEndpoint: true
+  enableSecretsManagerEndpoint: true
+  enableSqsEndpoint: true
+
+logging:
+  bucketNamePrefix: portal-logs
+  lifecycleExpirationDays: 90
+  enableAlbAccessLogs: true
+  albAccessLogsPrefix: alb
+  enableCloudFrontLogs: false
+  cloudFrontLogsPrefix: cloudfront
+  enableWafLogs: false
+  wafLogsPrefix: waf
+
+sns:
+  alertEmail: placeholder@example.com
+  enableEmailAlerts: false

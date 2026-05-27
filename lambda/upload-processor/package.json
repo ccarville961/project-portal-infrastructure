@@ -1,0 +1,9 @@
+{
+  "name": "upload-processor",
+  "version": "0.1.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0"
+  }
+}
